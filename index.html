@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกข้อมูลสุขภาพนักเรียน</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white p-8 rounded-xl shadow-lg w-full max-w-2xl">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-6">ฟอร์มบันทึกข้อมูลสุขภาพนักเรียนรายบุคคล</h2>
+        
+        <form id="healthForm" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">เลขประจำตัวนักเรียน (5 หลัก)</label>
+                    <input type="text" id="studentId" pattern="\d{5}" maxlength="5" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">เลขที่</label>
+                    <input type="number" id="no" min="1" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">ชื่อ</label>
+                    <input type="text" id="firstName" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">นามสกุล</label>
+                    <input type="text" id="lastName" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">ชั้นเรียน (เช่น ม.1, ป.6)</label>
+                    <input type="text" id="className" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">ห้อง (เช่น 1, 2, 3)</label>
+                    <input type="text" id="room" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">น้ำหนัก (ก.ก.)</label>
+                    <input type="number" id="weight" step="0.1" min="1" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">ส่วนสูง (ซ.ม.)</label>
+                    <input type="number" id="height" step="0.1" min="1" required 
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 border focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-md transition duration-200">
+                    บันทึกข้อมูลสุขภาพ
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // กำหนด URL ของ Google Apps Script ที่ได้จากการ Deploy ของคุณ
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPiZhKOkK9p4saJPxP6jcyxRSHtyulT3QcKOaBr9OvA_7hRxZvBTr6VAp1kNjWd-lTpA/exec";
+
+        // ฟังก์ชัน Callback ของระบบ JSONP ที่จะถูกเรียกใช้เมื่อ Apps Script ส่งข้อมูลกลับมาสำเร็จ
+        function myJsonpCallback(response) {
+            // เอาแท็กสคริปต์ JSONP ชั่วคราวออกเพื่อเคลียร์หน่วยความจำ
+            const oldScript = document.getElementById('jsonpScript');
+            if (oldScript) oldScript.remove();
+
+            if (response.status === "success") {
+                // แสดง SweetAlert เมื่อบันทึกสำเร็จ
+                Swal.fire({
+                    icon: 'success',
+                    title: 'บันทึกสำเร็จ!',
+                    text: response.message,
+                    confirmButtonColor: '#2563eb'
+                });
+                document.getElementById("healthForm").reset(); // ล้างฟอร์มเคลียร์ค่าเดิมออก
+            } else {
+                // แสดงข้อผิดพลาดหากระบบฝั่งชีตมีปัญหา
+                Swal.fire({
+                    icon: 'error',
+                    title: 'เกิดข้อผิดพลาด',
+                    text: response.message,
+                    confirmButtonColor: '#dc2626'
+                });
+            }
+        }
+
+        // ดักจับเหตุการณ์ตอนผู้ใช้กดปุ่ม Submit ฟอร์ม
+        document.getElementById("healthForm").addEventListener("submit", function(e) {
+            e.preventDefault(); // ป้องกันการรีเฟรชหน้าจอตามปกติของฟอร์ม
+
+            // 1. แสดง SweetAlert สถานะกำลังโหลด/กำลังบันทึก (ไม่ให้ผู้ใช้กดปิดเองได้)
+            Swal.fire({
+                title: 'กำลังบันทึกข้อมูล...',
+                text: 'กรุณารอระบบประมวลผลสักครู่',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // 2. ดึงค่าจากช่องกรอกข้อมูลต่างๆ ในฟอร์ม
+            const studentId = document.getElementById("studentId").value;
+            const firstName = document.getElementById("firstName").value;
+            const lastName = document.getElementById("lastName").value;
+            const className = document.getElementById("className").value;
+            const room = document.getElementById("room").value;
+            const no = document.getElementById("no").value;
+            const weight = document.getElementById("weight").value;
+            const height = document.getElementById("height").value;
+
+            // 3. ประกอบ Query String เพื่อส่งค่าไปกับ URL พร้อมระบุชื่อฟังก์ชัน callback
+            const queryParams = `?callback=myJsonpCallback` +
+                                `&studentId=${encodeURIComponent(studentId)}` +
+                                `&firstName=${encodeURIComponent(firstName)}` +
+                                `&lastName=${encodeURIComponent(lastName)}` +
+                                `&className=${encodeURIComponent(className)}` +
+                                `&room=${encodeURIComponent(room)}` +
+                                `&no=${encodeURIComponent(no)}` +
+                                `&weight=${encodeURIComponent(weight)}` +
+                                `&height=${encodeURIComponent(height)}`;
+
+            // 4. กระบวนการยิงแบบ JSONP: สร้างแท็ก <script> ชั่วคราวแล้วแปะ URL ของ Apps Script ลงไป
+            const script = document.createElement('script');
+            script.id = 'jsonpScript';
+            script.src = SCRIPT_URL + queryParams;
+            
+            // นำแท็กสคริปต์นี้ใส่เข้าไปในส่วน body เพื่อเริ่มการส่งข้อมูลทันที
+            document.body.appendChild(script);
+        });
+    </script>
+</body>
+</html>
